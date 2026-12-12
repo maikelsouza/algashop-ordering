@@ -3,6 +3,8 @@ package com.algaworks.algashop.ordering.infrastructure.adapters.in.web.shoppingc
 import com.algaworks.algashop.ordering.core.domain.model.customer.CustomerNotFoundException;
 import com.algaworks.algashop.ordering.core.domain.model.product.ProductNotFoundException;
 import com.algaworks.algashop.ordering.core.ports.in.shoppingcart.*;
+import com.algaworks.algashop.ordering.infrastructure.config.security.SecurityAnnotations.CanReadShoppingCarts;
+import com.algaworks.algashop.ordering.infrastructure.config.security.SecurityAnnotations.CanWriteShoppingCarts;
 import com.algaworks.algashop.ordering.presentation.UnprocessableEntityException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ public class ShoppingCartController {
     private final ForQueringShoppingCarts forQueringShoppingCarts;
 
 
+    @CanWriteShoppingCarts
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ShoppingCartOutput create(@RequestBody @Valid ShoppingCartInput input) {
@@ -35,29 +38,34 @@ public class ShoppingCartController {
         return forQueringShoppingCarts.findById(shoppingCartId);
     }
 
+    @CanReadShoppingCarts
     @GetMapping("/{shoppingCartId}")
     public ShoppingCartOutput findById(@PathVariable UUID shoppingCartId){
         return forQueringShoppingCarts.findById(shoppingCartId);
     }
 
+    @CanReadShoppingCarts
     @GetMapping("/{shoppingCartId}/items")
     public ShoppingCartItemListModel findItems(@PathVariable UUID shoppingCartId){
         List<ShoppingCartItemOutput> items = forQueringShoppingCarts.findById(shoppingCartId).getItems();
         return new ShoppingCartItemListModel(items);
     }
 
+    @CanWriteShoppingCarts
     @DeleteMapping("/{shoppingCartId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID shoppingCartId){
         forManagingShoppingCarts.delete(shoppingCartId);
     }
 
+    @CanWriteShoppingCarts
     @DeleteMapping("/{shoppingCartId}/items")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void empty(@PathVariable UUID shoppingCartId){
         forManagingShoppingCarts.empty(shoppingCartId);
     }
 
+    @CanWriteShoppingCarts
     @PostMapping("/{shoppingCartId}/items")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addItem(@PathVariable UUID shoppingCartId, @RequestBody @Valid ShoppingCartItemInput input){
@@ -70,6 +78,7 @@ public class ShoppingCartController {
 
     }
 
+    @CanWriteShoppingCarts
     @DeleteMapping("/{shoppingCartId}/items/{itemId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeItem(@PathVariable UUID shoppingCartId, @PathVariable UUID itemId){
