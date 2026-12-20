@@ -106,4 +106,34 @@ public class CustomerControllerIT extends AbstractPresentationIT {
                  .statusCode(HttpStatus.NOT_FOUND.value());
     }
 
+    @Test
+    public void shouldReturnForbiddenWhenCreatingCustomerWithoutWriteScope() {
+        String json = AlgaShopResourceUtils.readContent("json/create-customer.json");
+
+        givenAuthenticatedWithNoScopeToken()
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(json)
+                .when()
+                .post("/api/v1/customers")
+                .then()
+                .assertThat()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedWhenExpiredTokenIsGiven() {
+        String json = AlgaShopResourceUtils.readContent("json/create-customer.json");
+
+        givenWithExpiredToken()
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(json)
+                .when()
+                .post("/api/v1/customers")
+                .then()
+                .assertThat()
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
+    }
+
 }
