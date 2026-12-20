@@ -5,7 +5,6 @@ import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.c
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.shoppingcart.ShoppingCartPersistenceEntity;
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.shoppingcart.ShoppingCartPersistenceEntityRepository;
 import com.algaworks.algashop.ordering.utils.AlgaShopResourceUtils;
-import io.restassured.RestAssured;
 import org.assertj.core.api.Assertions;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterAll;
@@ -54,8 +53,7 @@ public class ShoppingCartControllerIT extends AbstractPresentationIT {
     @Test
     public void shouldCreateAShoppingCart(){
         String json = AlgaShopResourceUtils.readContent("json/create-shopping-cart.json");
-        UUID createdShoppingCartId = RestAssured
-            .given()
+        UUID createdShoppingCartId = givenAuthenticated()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(json)
@@ -77,8 +75,7 @@ public class ShoppingCartControllerIT extends AbstractPresentationIT {
     @Test
     public void shouldNotCreateAShoppingCartWithRequiredField(){
         String json = AlgaShopResourceUtils.readContent("json/create-shopping-cart-required-field.json");
-        RestAssured
-            .given()
+        givenAuthenticated()
               .accept(MediaType.APPLICATION_JSON_VALUE)
               .contentType(MediaType.APPLICATION_JSON_VALUE)
               .body(json)
@@ -93,8 +90,7 @@ public class ShoppingCartControllerIT extends AbstractPresentationIT {
     @Test
     public void shouldAddItemToShoppingCart(){
         String json = AlgaShopResourceUtils.readContent("json/add-product-to-shopping-cart.json");
-        RestAssured
-            .given()
+        givenAuthenticated()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(json)
@@ -112,8 +108,7 @@ public class ShoppingCartControllerIT extends AbstractPresentationIT {
     public void shouldReturnNotFoundWhenAddingItemToNonexistentShoppingCart(){
 
         String json = AlgaShopResourceUtils.readContent("json/add-product-to-shopping-cart.json");
-        RestAssured
-            .given()
+        givenAuthenticated()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(json)

@@ -3,7 +3,6 @@ package com.algaworks.algashop.ordering.infrastructure.adapters.in.web.customer;
 import com.algaworks.algashop.ordering.infrastructure.adapters.in.web.AbstractPresentationIT;
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.customer.CustomerPersistenceEntityRepository;
 import com.algaworks.algashop.ordering.utils.AlgaShopResourceUtils;
-import io.restassured.RestAssured;
 import org.assertj.core.api.Assertions;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterAll;
@@ -48,8 +47,7 @@ public class CustomerControllerIT extends AbstractPresentationIT {
     @Test
     public void shouldCreateACustomer(){
         String json = AlgaShopResourceUtils.readContent("json/create-customer.json");
-        UUID createdCustomerId = RestAssured
-            .given()
+        UUID createdCustomerId = givenAuthenticated()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(json)
@@ -71,8 +69,7 @@ public class CustomerControllerIT extends AbstractPresentationIT {
     @Test
     public void notShouldCreateACustomerWithRequiredFields(){
         String json = AlgaShopResourceUtils.readContent("json/create-customer-required-fields.json");
-        RestAssured
-            .given()
+        givenAuthenticated()
                .accept(MediaType.APPLICATION_JSON_VALUE)
               .contentType(MediaType.APPLICATION_JSON_VALUE)
                .body(json)
@@ -86,8 +83,7 @@ public class CustomerControllerIT extends AbstractPresentationIT {
 
     @Test
     public void shouldDeleteACustomer(){
-        RestAssured
-            .given()
+        givenAuthenticated()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
             .when()
                 .delete("/api/v1/customers/"+validCustomerId)
@@ -101,8 +97,7 @@ public class CustomerControllerIT extends AbstractPresentationIT {
 
     @Test
     public void shouldTryDeleteACustomerNotExisting(){
-        RestAssured
-            .given()
+        givenAuthenticated()
                  .accept(MediaType.APPLICATION_JSON_VALUE)
             .when()
                  .delete("/api/v1/customers/"+invalidCustomerId)

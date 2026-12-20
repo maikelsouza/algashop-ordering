@@ -9,7 +9,6 @@ import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.c
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.order.OrderPersistenceEntityRepository;
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.shoppingcart.ShoppingCartPersistenceEntityRepository;
 import com.algaworks.algashop.ordering.utils.AlgaShopResourceUtils;
-import io.restassured.RestAssured;
 import org.assertj.core.api.Assertions;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterAll;
@@ -59,8 +58,7 @@ public class OrderControllerIT  extends AbstractPresentationIT {
     @Test
     public void shouldCreateOrderUsingProduct(){
         String json = AlgaShopResourceUtils.readContent("json/create-order-with-product.json");
-        String createdOrderId = RestAssured
-                .given()
+        String createdOrderId = givenAuthenticated()
                     .accept(MediaType.APPLICATION_JSON_VALUE)
                     .contentType("application/vnd.order-with-product.v1+json")
                     .body(json)
@@ -88,8 +86,7 @@ public class OrderControllerIT  extends AbstractPresentationIT {
                 .creditCardId(creditCardId)
                 .build();
 
-        OrderDetailOutput orderDetailOutput = RestAssured
-                .given()
+        OrderDetailOutput orderDetailOutput = givenAuthenticated()
                     .accept(MediaType.APPLICATION_JSON_VALUE)
                     .contentType("application/vnd.order-with-product.v1+json")
                     .body(input)
@@ -116,8 +113,7 @@ public class OrderControllerIT  extends AbstractPresentationIT {
     public void shouldNotCreateOrderUsingProductWhenProductNotExists(){
         String json = AlgaShopResourceUtils.readContent("json/create-order-with-product-invalid-product.json");
 
-        RestAssured
-                .given()
+        givenAuthenticated()
                     .accept(MediaType.APPLICATION_JSON_VALUE)
                     .contentType("application/vnd.order-with-product.v1+json")
                     .body(json)
@@ -132,8 +128,7 @@ public class OrderControllerIT  extends AbstractPresentationIT {
     @Test
     public void shouldNotCreateOrderUsingProductWhenCustomerWasNotFound() {
         String json = AlgaShopResourceUtils.readContent("json/create-order-with-product-and-invalid-customer.json");
-        RestAssured
-             .given()
+        givenAuthenticated()
                  .accept(MediaType.APPLICATION_JSON_VALUE)
                 .contentType("application/vnd.order-with-product.v1+json")
                 .body(json)
@@ -149,8 +144,7 @@ public class OrderControllerIT  extends AbstractPresentationIT {
     public void shouldCreateOrderUsingShoppingCart(){
 
         String json = AlgaShopResourceUtils.readContent("json/create-order-with-shopping-cart.json");
-        String createdOrderId = RestAssured
-                .given()
+        String createdOrderId = givenAuthenticated()
                    .accept(MediaType.APPLICATION_JSON_VALUE)
                     .contentType("application/vnd.order-with-shopping-cart.v1+json")
                     .body(json)
@@ -173,8 +167,7 @@ public class OrderControllerIT  extends AbstractPresentationIT {
     public void shouldNotCreateOrderUsingShoppingCartWhenShoppingCartWasNotFound(){
 
         String json = AlgaShopResourceUtils.readContent("json/create-order-with-shopping-cart-was-not-found.json");
-        RestAssured
-            .given()
+        givenAuthenticated()
                .accept(MediaType.APPLICATION_JSON_VALUE)
                 .contentType("application/vnd.order-with-shopping-cart.v1+json")
                 .body(json)
