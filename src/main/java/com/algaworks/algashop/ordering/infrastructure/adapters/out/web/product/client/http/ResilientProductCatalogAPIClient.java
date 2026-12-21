@@ -36,7 +36,7 @@ public class ResilientProductCatalogAPIClient {
         this.circuitBreaker = (FrameworkRetryCircuitBreaker) circuitBreakerFactory.create(SpringCircuitBreakerConfig.PRODUCT_CATALOG_CB);
     }
 
-    @Cacheable(cacheNames = "algashop:products-catalog-api:v1", key = "#productId")
+    @Cacheable(cacheNames = "algashop:products-catalog-api:v1", key = "#productId", unless = "#result == null")
     @ConcurrencyLimit(2)
     public Optional<ProductResponse> getId(UUID productId) {
         log.info("Try to Load product {}", productId);
@@ -64,10 +64,7 @@ public class ResilientProductCatalogAPIClient {
         log.info("Loading product {}", productId);
         try {
             return Optional.ofNullable(productCatalogAPIClient.getById(productId));
-        } catch (HttpClientErrorException e){
-            if (!(e instanceof HttpClientErrorException.NotFound)){
-                log.warn("Client HTTP Error when loading product {}", productId, e);
-            }
+        } catch (HttpClientErrorException.NotFound e){
             return Optional.empty();
         } catch (RestClientException e) {
             throw translateException(e);
